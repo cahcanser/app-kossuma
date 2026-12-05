@@ -1,0 +1,6 @@
+{
+  "name": "KOSSUMA Pembiayaan",
+  "description": "Form Pengajuan & Simulasi Pembiayaan Syariah Koperasi KOSSUMA Pekalongan dengan Verifikasi Anggota Real-Time",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

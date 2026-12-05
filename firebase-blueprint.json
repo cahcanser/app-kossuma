@@ -1,0 +1,234 @@
+{
+  "entities": {
+    "Member": {
+      "title": "Member",
+      "description": "Cooperative member record for real-time verification",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Nomor Anggota KOSSUMA"
+        },
+        "nik": {
+          "type": "string",
+          "description": "16-digit National ID (NIK KTP)"
+        },
+        "name": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "subdistrict": {
+          "type": "string"
+        },
+        "occupation": {
+          "type": "string"
+        },
+        "monthlyIncome": {
+          "type": "number"
+        },
+        "savingsSukarela": {
+          "type": "number"
+        },
+        "joinedAt": {
+          "type": "string"
+        },
+        "isActive": {
+          "type": "boolean"
+        }
+      },
+      "required": ["id", "nik", "name", "phone", "address", "subdistrict", "occupation", "monthlyIncome", "isActive"]
+    },
+    "FinancingSubmission": {
+      "title": "FinancingSubmission",
+      "description": "Cooperative financing application submission details",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Request ID (REQ-XXXX)"
+        },
+        "memberId": {
+          "type": "string"
+        },
+        "nik": {
+          "type": "string"
+        },
+        "fullName": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "subdistrict": {
+          "type": "string"
+        },
+        "occupation": {
+          "type": "string"
+        },
+        "monthlyIncome": {
+          "type": "number"
+        },
+        "otherIncome": {
+          "type": "number"
+        },
+        "akadType": {
+          "type": "string"
+        },
+        "amountRequested": {
+          "type": "number"
+        },
+        "tenorMonths": {
+          "type": "number"
+        },
+        "monthlyRepayment": {
+          "type": "number"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "collateralType": {
+          "type": "string"
+        },
+        "collateralDetail": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "officerNotes": {
+          "type": "string"
+        },
+        "statusHistory": {
+          "type": "array",
+          "description": "Chronological history of status updates and notes"
+        }
+      },
+      "required": ["id", "nik", "fullName", "phone", "address", "subdistrict", "occupation", "monthlyIncome", "akadType", "amountRequested", "tenorMonths", "monthlyRepayment", "purpose", "collateralType", "status", "createdAt", "updatedAt"]
+    },
+    "MemberRegistration": {
+      "title": "MemberRegistration",
+      "description": "Formal new member registration application record",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Registration ID (KSM-REG-YYYYMM-XXX)"
+        },
+        "nik": {
+          "type": "string",
+          "description": "16-digit National ID (NIK KTP)"
+        },
+        "fullName": {
+          "type": "string"
+        },
+        "birthPlace": {
+          "type": "string"
+        },
+        "birthDate": {
+          "type": "string"
+        },
+        "gender": {
+          "type": "string"
+        },
+        "maritalStatus": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "subdistrict": {
+          "type": "string"
+        },
+        "isEmployee": {
+          "type": "boolean"
+        },
+        "occupation": {
+          "type": "string"
+        },
+        "workplaceName": {
+          "type": "string"
+        },
+        "monthlyIncome": {
+          "type": "number"
+        },
+        "simpananPokok": {
+          "type": "number"
+        },
+        "simpananWajib": {
+          "type": "number"
+        },
+        "simpananSukarela": {
+          "type": "number"
+        },
+        "totalInitialDeposit": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string"
+        },
+        "emergencyContactName": {
+          "type": "string"
+        },
+        "emergencyContactRelation": {
+          "type": "string"
+        },
+        "emergencyContactPhone": {
+          "type": "string"
+        },
+        "applicantSignature": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "assignedMemberId": {
+          "type": "string"
+        },
+        "officerNotes": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "nik", "fullName", "birthPlace", "birthDate", "gender", "maritalStatus", "phone", "address", "subdistrict", "isEmployee", "occupation", "monthlyIncome", "simpananPokok", "simpananWajib", "simpananSukarela", "totalInitialDeposit", "paymentMethod", "emergencyContactName", "emergencyContactRelation", "emergencyContactPhone", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/members/{memberId}": {
+      "schema": "Member",
+      "description": "List of active registered members in Pekalongan"
+    },
+    "/submissions/{submissionId}": {
+      "schema": "FinancingSubmission",
+      "description": "Applications submitted by members or candidates"
+    },
+    "/member_registrations/{registrationId}": {
+      "schema": "MemberRegistration",
+      "description": "New member registration applications awaiting verification and activation"
+    }
+  }
+}

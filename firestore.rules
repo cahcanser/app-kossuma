@@ -1,0 +1,117 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global deny-by-default for safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Members verification database
+    match /members/{memberId} {
+      // Allow fetching individual member documents
+      allow get: if true;
+      // Allow listing so NIK validation and seeding checks work perfectly
+      allow list: if true;
+      // Allow write for initial database seeding of candidate/member catalogs
+      allow write: if true;
+    }
+
+    // Financing submissions database
+    match /submissions/{submissionId} {
+      // Anyone can submit an application as long as it validates perfectly
+      allow create: if isValidSubmission(request.resource.data) && submissionId == request.resource.data.id;
+      
+      // Allow viewing or tracking single submissions
+      allow get: if true;
+      
+      // Allow list queries to track entries
+      allow list: if true;
+
+      // Allow updating of status and notes when using Officer Mode
+      allow update: if (
+        request.resource.data.id == resource.data.id &&
+        request.resource.data.nik == resource.data.nik &&
+        request.resource.data.amountRequested == resource.data.amountRequested &&
+        (
+          request.resource.data.status != resource.data.status ||
+          request.resource.data.officerNotes != resource.data.officerNotes ||
+          request.resource.data.updatedAt != resource.data.updatedAt
+        )
+      );
+
+      // Prevent anyone from deleting submissions once recorded
+      allow delete: if false;
+    }
+
+    // New member registrations database
+    match /member_registrations/{registrationId} {
+      // Anyone can submit a new member registration if it validates strictly
+      allow create: if isValidMemberRegistration(request.resource.data) && registrationId == request.resource.data.id;
+
+      // Allow viewing or tracking registrations
+      allow get: if true;
+      allow list: if true;
+
+      // Allow Officer Mode updates (approval/rejection/assignedMemberId/notes)
+      allow update: if (
+        request.resource.data.id == resource.data.id &&
+        request.resource.data.nik == resource.data.nik &&
+        request.resource.data.fullName == resource.data.fullName &&
+        (
+          request.resource.data.status != resource.data.status ||
+          request.resource.data.officerNotes != resource.data.officerNotes ||
+          request.resource.data.assignedMemberId != resource.data.assignedMemberId ||
+          request.resource.data.updatedAt != resource.data.updatedAt
+        )
+      );
+
+      allow delete: if false;
+    }
+
+    // Strictly validate incoming FinancingSubmission properties
+    function isValidSubmission(data) {
+      return data.id is string && data.id.size() <= 64 &&
+             data.nik is string && data.nik.size() == 16 &&
+             data.fullName is string && data.fullName.size() <= 100 &&
+             data.phone is string && data.phone.size() <= 20 &&
+             data.address is string && data.address.size() <= 400 &&
+             data.subdistrict is string && data.subdistrict.size() <= 100 &&
+             data.occupation is string && data.occupation.size() <= 100 &&
+             data.monthlyIncome is number &&
+             data.akadType is string &&
+             data.amountRequested is number &&
+             data.tenorMonths is number &&
+             data.monthlyRepayment is number &&
+             data.purpose is string && data.purpose.size() <= 500 &&
+             data.collateralType is string &&
+             data.status == 'Menunggu Verifikasi';
+    }
+
+    // Strictly validate incoming MemberRegistration properties
+    function isValidMemberRegistration(data) {
+      return data.id is string && data.id.size() <= 64 &&
+             data.nik is string && data.nik.size() == 16 &&
+             data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+             data.birthPlace is string && data.birthPlace.size() <= 80 &&
+             data.birthDate is string && data.birthDate.size() <= 20 &&
+             data.gender in ['Laki-laki', 'Perempuan'] &&
+             data.maritalStatus in ['Belum Menikah', 'Menikah', 'Cerai Hidup/Mati'] &&
+             data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20 &&
+             data.address is string && data.address.size() <= 400 &&
+             data.subdistrict is string && data.subdistrict.size() <= 100 &&
+             data.isEmployee is bool &&
+             data.occupation is string && data.occupation.size() <= 100 &&
+             data.monthlyIncome is number && data.monthlyIncome >= 0 &&
+             data.simpananPokok is number && data.simpananPokok >= 100000 &&
+             data.simpananWajib is number && data.simpananWajib >= 25000 &&
+             data.simpananSukarela is number && data.simpananSukarela >= 0 &&
+             data.totalInitialDeposit is number && data.totalInitialDeposit >= 125000 &&
+             data.paymentMethod is string && data.paymentMethod.size() <= 60 &&
+             data.emergencyContactName is string && data.emergencyContactName.size() <= 100 &&
+             data.emergencyContactRelation is string && data.emergencyContactRelation.size() <= 50 &&
+             data.emergencyContactPhone is string && data.emergencyContactPhone.size() <= 20 &&
+             data.status == 'Menunggu Verifikasi';
+    }
+  }
+}
